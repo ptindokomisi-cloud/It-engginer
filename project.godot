@@ -1,0 +1,43 @@
+; Engine configuration file.
+; Jangan edit manual kecuali tahu apa yang dilakukan.
+
+config_version=5
+
+[application]
+
+config/name="IT Engineer City"
+config/description="Game simulasi IT 3D open-world untuk iPhone (Godot 4)."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.4", "Mobile")
+config/icon="res://icon.svg"
+
+[autoload]
+
+Settings="*res://scripts/core/settings.gd"
+SaveGame="*res://scripts/core/save_game.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+window/ios/hide_home_indicator=true
+window/ios/hide_status_bar=true
+
+[layer_names]
+
+3d_physics/layer_1="dunia"
+3d_physics/layer_2="interaksi"
+3d_physics/layer_3="pemain"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true

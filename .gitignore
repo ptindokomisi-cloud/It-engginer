@@ -1,0 +1,16 @@
+# Godot
+.godot/
+*.translation
+export_credentials.cfg
+
+# Build
+build/
+*.ipa
+*.xcarchive
+
+# Rahasia penandatanganan: JANGAN PERNAH di-commit
+*.p12
+*.cer
+*.key
+*.mobileprovision
+*.pem

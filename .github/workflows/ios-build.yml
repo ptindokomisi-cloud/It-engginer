@@ -1,0 +1,146 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      signed:
+        description: "IPA bertanda tangan (butuh GitHub Secrets Apple, lihat docs/IOS_BUILD.md)"
+        type: boolean
+        default: false
+
+env:
+  GODOT_VERSION: "4.4.1"
+  GODOT_RELEASE: "4.4.1-stable"
+  PROJECT_NAME: ITEngineer
+
+jobs:
+  smoke-test:
+    name: Tes otomatis (Linux, headless)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pasang Godot
+        run: |
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip"
+          unzip -q godot.zip
+          sudo mv "Godot_v${GODOT_RELEASE}_linux.x86_64" /usr/local/bin/godot
+
+      - name: Impor proyek
+        run: godot --headless --path . --import || true
+
+      - name: Jalankan tes
+        run: |
+          godot --headless --path . res://tests/smoke_test.tscn 2>&1 | tee test.log
+          if grep -E "SCRIPT ERROR|Parse Error" test.log; then exit 1; fi
+
+  build-ios:
+    name: Build IPA (macOS)
+    needs: smoke-test
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID || '0000000000' }}
+      BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID || 'com.example.itengineer' }}
+      SIGNED: ${{ github.event_name == 'workflow_dispatch' && inputs.signed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pasang Godot dan export template iOS
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_RELEASE}"
+          curl -fsSL -o godot.zip "$base/Godot_v${GODOT_RELEASE}_macos.universal.zip"
+          unzip -q godot.zip -d "$HOME/godot-app"
+          curl -fsSL -o templates.tpz "$base/Godot_v${GODOT_RELEASE}_export_templates.tpz"
+          unzip -q templates.tpz 'templates/ios.zip' 'templates/version.txt' -d "$RUNNER_TEMP/tpl"
+          tdir="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$tdir"
+          mv "$RUNNER_TEMP"/tpl/templates/* "$tdir/"
+          ls -la "$tdir"
+          echo "GODOT=$HOME/godot-app/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+
+      - name: Impor proyek
+        run: |
+          "$GODOT" --headless --path . --import || true
+
+      - name: Atur identitas aplikasi pada preset export
+        run: |
+          sed -i '' "s|application/app_store_team_id=\".*\"|application/app_store_team_id=\"${TEAM_ID}\"|" export_presets.cfg
+          sed -i '' "s|application/bundle_identifier=\".*\"|application/bundle_identifier=\"${BUNDLE_ID}\"|" export_presets.cfg
+
+      - name: Export proyek Xcode dari Godot
+        run: |
+          set -euo pipefail
+          mkdir -p build/ios
+          "$GODOT" --headless --path . --export-release "iOS" "build/ios/${PROJECT_NAME}.ipa"
+          find build/ios -maxdepth 2 | head -40
+
+      - name: Archive tanpa tanda tangan
+        if: ${{ env.SIGNED != 'true' }}
+        run: |
+          set -euo pipefail
+          proj=$(find build/ios -maxdepth 2 -name "*.xcodeproj" | head -1)
+          scheme=$(basename "$proj" .xcodeproj)
+          xcodebuild -project "$proj" -scheme "$scheme" -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath build/app.xcarchive archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER=""
+          app=$(find build/app.xcarchive/Products/Applications -maxdepth 1 -name "*.app" | head -1)
+          mkdir -p build/Payload
+          cp -R "$app" build/Payload/
+          (cd build && zip -qry "${PROJECT_NAME}-unsigned.ipa" Payload)
+
+      - name: Impor sertifikat penandatanganan
+        if: ${{ env.SIGNED == 'true' }}
+        uses: apple-actions/import-codesign-certs@v3
+        with:
+          p12-file-base64: ${{ secrets.IOS_CERT_P12_BASE64 }}
+          p12-password: ${{ secrets.IOS_CERT_PASSWORD }}
+
+      - name: Archive dan export bertanda tangan
+        if: ${{ env.SIGNED == 'true' }}
+        env:
+          PROFILE_B64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          EXPORT_METHOD: ${{ vars.IOS_EXPORT_METHOD || 'development' }}
+        run: |
+          set -euo pipefail
+          echo "$PROFILE_B64" | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
+          security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")
+          pname=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist")
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$uuid.mobileprovision"
+          identity="Apple Distribution"
+          if [ "$EXPORT_METHOD" = "development" ]; then identity="Apple Development"; fi
+          proj=$(find build/ios -maxdepth 2 -name "*.xcodeproj" | head -1)
+          scheme=$(basename "$proj" .xcodeproj)
+          xcodebuild -project "$proj" -scheme "$scheme" -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath build/app.xcarchive archive \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$identity" \
+            DEVELOPMENT_TEAM="$TEAM_ID" PROVISIONING_PROFILE_SPECIFIER="$pname"
+          {
+            echo '<?xml version="1.0" encoding="UTF-8"?>'
+            echo '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">'
+            echo '<plist version="1.0"><dict>'
+            echo "<key>method</key><string>${EXPORT_METHOD}</string>"
+            echo "<key>teamID</key><string>${TEAM_ID}</string>"
+            echo '<key>signingStyle</key><string>manual</string>'
+            echo "<key>provisioningProfiles</key><dict><key>${BUNDLE_ID}</key><string>${pname}</string></dict>"
+            echo '</dict></plist>'
+          } > build/ExportOptions.plist
+          xcodebuild -exportArchive -archivePath build/app.xcarchive \
+            -exportPath build/signed -exportOptionsPlist build/ExportOptions.plist
+          cp build/signed/*.ipa "build/${PROJECT_NAME}-signed.ipa"
+
+      - name: Unggah IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PROJECT_NAME }}-ipa
+          path: build/*.ipa
+          if-no-files-found: error

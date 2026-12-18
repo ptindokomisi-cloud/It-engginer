@@ -1,0 +1,150 @@
+extends Node3D
+## Titik masuk game (Tahap 1): merakit dunia, pemain, HUD, kontrol sentuh, menu,
+## siklus siang-malam, dan simpan/muat otomatis.
+
+const AUTOSAVE_INTERVAL := 30.0
+
+var world: CityWorld
+var player: Player
+var day_night: DayNightCycle
+var hud: Hud
+var touch: TouchControls
+var menu: PauseMenu
+
+var _paused := false
+var _touch_enabled := false
+var _autosave_left := AUTOSAVE_INTERVAL
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS # agar menu bisa dibuka saat tree dijeda
+	_touch_enabled = DisplayServer.is_touchscreen_available() or OS.get_cmdline_args().has("--touch")
+	_build_environment()
+
+	world = CityWorld.new()
+	world.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(world)
+	world.build()
+
+	player = Player.new()
+	player.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(player)
+	player.respawn_position = world.spawn_position
+	player.teleport(world.spawn_position, world.spawn_yaw)
+
+	_build_ui()
+	load_game()
+	if not _touch_enabled:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _build_environment() -> void:
+	var sky_mat := ProceduralSkyMaterial.new()
+	var sky := Sky.new()
+	sky.sky_material = sky_mat
+	sky.process_mode = Sky.PROCESS_MODE_REALTIME
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_density = 0.0012
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+
+	var sun := DirectionalLight3D.new()
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_max_distance = 90.0
+	add_child(sun)
+
+	day_night = DayNightCycle.new()
+	day_night.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(day_night)
+	day_night.setup(sun, env)
+
+
+func _build_ui() -> void:
+	hud = Hud.new()
+	add_child(hud)
+	touch = TouchControls.new()
+	hud.root.add_child(touch)
+	touch.visible = _touch_enabled
+	touch.process_mode = Node.PROCESS_MODE_PAUSABLE
+	player.touch_controls = touch
+	touch.look.connect(player.apply_look)
+	touch.interact_pressed.connect(player.try_interact)
+	touch.view_pressed.connect(player.toggle_view)
+	touch.menu_pressed.connect(toggle_menu)
+	player.prompt_changed.connect(_on_prompt_changed)
+	player.view_changed.connect(hud.set_crosshair_visible)
+	hud.set_crosshair_visible(player.first_person)
+
+	menu = PauseMenu.new()
+	add_child(menu)
+	menu.resume_requested.connect(toggle_menu)
+	menu.advance_time_requested.connect(func() -> void: day_night.skip_hours(3.0))
+	menu.save_requested.connect(func() -> void:
+		menu.set_status("Game tersimpan." if save_game() else "Gagal menyimpan."))
+
+
+func _on_prompt_changed(text: String) -> void:
+	hud.set_prompt(text)
+	touch.interact_ready = text != ""
+
+
+func _process(delta: float) -> void:
+	hud.set_clock(day_night.day, day_night.time_string())
+	if _paused:
+		return
+	_autosave_left -= delta
+	if _autosave_left <= 0.0:
+		_autosave_left = AUTOSAVE_INTERVAL
+		save_game()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("menu"):
+		toggle_menu()
+
+
+func toggle_menu() -> void:
+	_paused = not _paused
+	get_tree().paused = _paused
+	touch.release_all()
+	touch.visible = _touch_enabled and not _paused
+	player.input_enabled = not _paused
+	if _paused:
+		menu.open()
+	else:
+		menu.close()
+	if not _touch_enabled:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _paused else Input.MOUSE_MODE_CAPTURED
+
+
+func save_game() -> bool:
+	return SaveGame.save({
+		"day": day_night.day,
+		"hour": day_night.hour,
+		"player": player.get_state(),
+	})
+
+
+func load_game() -> void:
+	var data := SaveGame.load_data()
+	if data.is_empty():
+		return
+	day_night.day = int(data.get("day", 1))
+	day_night.hour = clampf(float(data.get("hour", 9.0)), 0.0, 23.99)
+	day_night.skip_hours(0.0)
+	var state: Variant = data.get("player")
+	if state is Dictionary:
+		player.apply_state(state)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if player != null and day_night != null:
+			save_game()
