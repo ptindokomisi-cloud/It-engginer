@@ -15,6 +15,7 @@ var spawn_yaw := 0.0
 ## Nama lokasi -> Door
 var doors: Dictionary = {}
 var locations: Dictionary = {} # nama -> posisi dunia (tengah gedung)
+var computer_station: ComputerStation
 
 
 func build() -> void:
@@ -54,7 +55,7 @@ func _build_blocks() -> void:
 		["Rumah Susun", 28.0, 20.0, 20.0, Color(0.7, 0.6, 0.55), Color(0.5, 0.5, 0.5), false],
 		["Gedung Niaga", 28.0, 16.0, 22.0, Color(0.62, 0.68, 0.66), Color(0.4, 0.4, 0.5), false],
 	]
-	var pad_mat := Geo.mat(Color(0.6, 0.6, 0.58), 0.95)
+	var pad_mat := Geo.mat(Color(0.46, 0.46, 0.45), 0.95)
 	for idx in lots.size():
 		var i := idx % COLS
 		var j := idx / COLS
@@ -73,6 +74,7 @@ func _build_blocks() -> void:
 		if b.door != null:
 			doors[lot[0]] = b.door
 		if lot[0] == "Apartemen":
+			computer_station = ApartmentInterior.furnish(b)
 			spawn_position = Vector3(b.position.x, PAD_TOP + 0.1, b.position.z + size.z * 0.5 + 3.5)
 			spawn_yaw = 0.0
 

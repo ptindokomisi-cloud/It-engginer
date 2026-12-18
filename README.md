@@ -3,8 +3,25 @@
 Game simulasi IT 3D open-world untuk iPhone, dibuat dengan **Godot 4.4 + GDScript**.
 Pemain menjadi IT engineer: dari rakit PC di apartemen sampai membangun data center.
 
-**Status: Tahap 1 selesai** (dunia, pemain, kamera, kontrol sentuh, interaksi, siang-malam, simpan/muat, pipeline IPA).
+**Status: Tahap 2 selesai** (apartemen berperabot, meja komputer interaktif, desktop OS simulasi dengan 7 aplikasi). Tahap 1: dunia, pemain, kontrol sentuh, siang-malam, simpan/muat, pipeline IPA.
 Lihat [docs/ROADMAP.md](docs/ROADMAP.md) untuk tahap berikutnya.
+
+## Isi Tahap 2
+
+- Interior Apartemen: meja komputer, tempat tidur, sofa, dapur kecil, rak buku, lemari.
+- Meja komputer interaktif: bidik monitor lalu tekan AKSI. PC mati diberi urutan boot (ketuk untuk melewati),
+  layar monitor 3D menyala saat PC hidup, LED tower menyala.
+- Desktop ITOS (layar penuh dalam bezel monitor, disentuh langsung): ikon, banyak jendela sekaligus
+  (seret bar judul, minimize, maximize, tutup), taskbar, menu Mulai, jam game.
+- 7 aplikasi, semuanya terhubung ke state PC yang sama:
+  Berkas, Terminal (ls, cd, cat, mkdir, touch, rm, echo >, ps, kill, free, df, neofetch, ping, shutdown, reboot, ...),
+  Editor Teks, Browser (halaman itnet:// dalam game), Monitor Sistem (grafik CPU/RAM),
+  Task Manager (proses nyata, aplikasi bisa dihentikan), Monitor Perangkat Keras.
+- Berkas virtual tersimpan bersama save game. Matikan / Mulai ulang / Berdiri dari meja bekerja.
+
+Catatan: desktop tampil sebagai overlay layar penuh (bukan tekstur di monitor 3D),
+dan sentuhan layar langsung menjadi klik (belum ada mode touchpad terpisah).
+Apartemen luas tapi masih sedikit perabot.
 
 ## Isi Tahap 1
 
@@ -42,9 +59,11 @@ scenes/main.tscn          titik masuk
 scripts/core/             Settings (grafis, input), SaveGame, UiUtil
 scripts/world/            CityWorld, Building, DayNightCycle, Geo (helper geometri)
 scripts/player/           Player
-scripts/interaction/      Door, InteractProxy
+scripts/interaction/      Door, InteractProxy, ComputerStation
 scripts/ui/               TouchControls, Hud, PauseMenu
-tests/                    smoke test headless
+scripts/os/               Desktop, OSWindow, PCState, VirtualFS
+scripts/os/apps/          Terminal, Berkas, Editor, Browser, Monitor Sistem, Task Manager, Perangkat Keras
+tests/                    smoke test headless (92 pemeriksaan); shot.tscn = tangkapan layar via Xvfb
 .github/workflows/        pipeline iOS
 ```
 

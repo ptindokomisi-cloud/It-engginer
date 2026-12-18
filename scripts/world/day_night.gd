@@ -8,6 +8,8 @@ const NIGHT_TOP := Color(0.01, 0.02, 0.06)
 const NIGHT_HORIZON := Color(0.05, 0.07, 0.14)
 const GROUND_DAY := Color(0.30, 0.32, 0.30)
 const GROUND_NIGHT := Color(0.02, 0.02, 0.03)
+const AMBIENT_DAY := Color(0.66, 0.69, 0.74)
+const AMBIENT_NIGHT := Color(0.12, 0.14, 0.24)
 
 ## Durasi satu hari dalam game (detik nyata).
 @export var day_length_seconds := 600.0
@@ -70,7 +72,7 @@ func _apply_shadow_setting() -> void:
 func _update_sun() -> void:
 	var dl := daylight()
 	sun.rotation_degrees = Vector3(-(hour - 6.0) * 15.0, -35.0, 0.0)
-	sun.light_energy = lerpf(0.0, 1.15, dl)
+	sun.light_energy = lerpf(0.0, 0.85, dl)
 	sun.visible = dl > 0.01
 	var elevation := clampf(sin((hour - 6.0) / 12.0 * PI) * 2.0, 0.0, 1.0)
 	sun.light_color = Color(1.0, 0.78, 0.55).lerp(Color(1.0, 0.98, 0.94), elevation)
@@ -82,7 +84,8 @@ func _update_environment() -> void:
 	_sky.sky_horizon_color = NIGHT_HORIZON.lerp(DAY_HORIZON, dl)
 	_sky.ground_horizon_color = _sky.sky_horizon_color
 	_sky.ground_bottom_color = GROUND_NIGHT.lerp(GROUND_DAY, dl)
-	environment.ambient_light_energy = lerpf(0.35, 1.0, dl)
+	environment.ambient_light_color = AMBIENT_NIGHT.lerp(AMBIENT_DAY, dl)
+	environment.ambient_light_energy = lerpf(0.6, 0.5, dl)
 	environment.fog_light_color = _sky.sky_horizon_color
 	Geo.lamp_material().emission_energy_multiplier = (1.0 - dl) * 3.0
 	Geo.window_material().emission_energy_multiplier = (1.0 - dl) * 1.2

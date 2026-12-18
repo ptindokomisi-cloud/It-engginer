@@ -10,8 +10,11 @@ var day_night: DayNightCycle
 var hud: Hud
 var touch: TouchControls
 var menu: PauseMenu
+var desktop: Desktop
+var pc := PCState.new()
 
 var _paused := false
+var _at_desk := false
 var _touch_enabled := false
 var _autosave_left := AUTOSAVE_INTERVAL
 
@@ -33,6 +36,10 @@ func _ready() -> void:
 	player.teleport(world.spawn_position, world.spawn_yaw)
 
 	_build_ui()
+	var station := world.computer_station
+	station.pc = pc
+	station.use_requested.connect(_enter_desk)
+	pc.powered_changed.connect(station.set_powered)
 	load_game()
 	if not _touch_enabled:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -47,7 +54,8 @@ func _build_environment() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
 	env.fog_density = 0.0012
@@ -82,6 +90,12 @@ func _build_ui() -> void:
 	player.view_changed.connect(hud.set_crosshair_visible)
 	hud.set_crosshair_visible(player.first_person)
 
+	desktop = Desktop.new()
+	add_child(desktop)
+	desktop.clock_provider = func() -> String:
+		return "Hari %d  %s" % [day_night.day, day_night.time_string()]
+	desktop.exit_requested.connect(_leave_desk)
+
 	menu = PauseMenu.new()
 	add_child(menu)
 	menu.resume_requested.connect(toggle_menu)
@@ -107,7 +121,36 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("menu"):
-		toggle_menu()
+		if _at_desk:
+			desktop.close_session()
+		else:
+			toggle_menu()
+
+
+func _enter_desk(station: ComputerStation) -> void:
+	if _at_desk or _paused:
+		return
+	_at_desk = true
+	player.input_enabled = false
+	player.sit_at(station.seat.global_position, 0.0)
+	hud.root.visible = false
+	touch.release_all()
+	touch.visible = false
+	if not _touch_enabled:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	desktop.open_session(pc)
+
+
+func _leave_desk() -> void:
+	if not _at_desk:
+		return
+	_at_desk = false
+	player.stand_up()
+	player.input_enabled = true
+	hud.root.visible = true
+	touch.visible = _touch_enabled and not _paused
+	if not _touch_enabled:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func toggle_menu() -> void:
@@ -129,6 +172,7 @@ func save_game() -> bool:
 		"day": day_night.day,
 		"hour": day_night.hour,
 		"player": player.get_state(),
+		"pc": pc.to_dict(),
 	})
 
 
@@ -139,8 +183,11 @@ func load_game() -> void:
 	day_night.day = int(data.get("day", 1))
 	day_night.hour = clampf(float(data.get("hour", 9.0)), 0.0, 23.99)
 	day_night.skip_hours(0.0)
+	var pc_data: Variant = data.get("pc")
+	if pc_data is Dictionary:
+		pc.from_dict(pc_data)
 	var state: Variant = data.get("player")
-	if state is Dictionary:
+	if state is Dictionary and not _at_desk:
 		player.apply_state(state)
 
 

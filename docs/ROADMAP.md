@@ -3,8 +3,8 @@
 | Tahap | Isi | Status |
 |---|---|---|
 | 1 | Dunia, pemain, kamera, kontrol sentuh, interaksi, siang-malam, simpan/muat, pipeline IPA | Selesai |
-| 2 | Interior apartemen, meja komputer, PC interaktif, desktop OS simulasi (jendela, Terminal, File Manager, Task Manager, dll) | Berikutnya |
-| 3 | Rakit PC: komponen, kompatibilitas, kabel, BIOS, install OS, benchmark | |
+| 2 | Interior apartemen, meja komputer, PC interaktif, desktop OS simulasi (7 aplikasi) | Selesai |
+| 3 | Rakit PC: komponen, kompatibilitas, kabel, BIOS, install OS, benchmark (juga aplikasi BIOS) | Berikutnya |
 | 4 | AI workstation: model, VRAM/RAM, listrik, beban kerja simulasi | |
 | 5 | Data center: rack, server, kabel, jaringan (IP, VLAN, DNS/DHCP, firewall, RAID), pendinginan | |
 | 6 | Misi, ekonomi, progres karier, lokasi lain diisi | |

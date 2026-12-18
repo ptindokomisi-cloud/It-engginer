@@ -11,6 +11,7 @@ const RUN_SPEED := 6.2
 const ACCEL := 20.0
 const GRAVITY := 22.0
 const EYE_HEIGHT := 1.62
+const SEATED_EYE_HEIGHT := 1.2
 const THIRD_PERSON_DISTANCE := 3.4
 const INTERACT_RANGE := 2.8
 const PITCH_LIMIT := 1.4
@@ -31,6 +32,7 @@ var _camera: Camera3D
 var _ray: RayCast3D
 var _visual: Node3D
 var _view_tween: Tween
+var _seated := false
 
 
 func _ready() -> void:
@@ -170,6 +172,25 @@ func set_view(fp: bool, animate := true) -> void:
 		_arm.spring_length = target
 		_visual.visible = not fp
 	view_changed.emit(fp)
+
+
+## Duduk di kursi: kamera diturunkan, badan disembunyikan, pandangan ke monitor.
+func sit_at(pos: Vector3, yaw := 0.0) -> void:
+	teleport(pos, yaw)
+	_seated = true
+	_head.position.y = SEATED_EYE_HEIGHT
+	_pitch = -0.04
+	_head.rotation.x = _pitch
+	set_view(true, false)
+
+
+func stand_up() -> void:
+	_seated = false
+	_head.position.y = EYE_HEIGHT
+
+
+func is_seated() -> bool:
+	return _seated
 
 
 func teleport(pos: Vector3, yaw := 0.0) -> void:

@@ -46,14 +46,14 @@ func _build_shell(size: Vector3, wall: Material) -> void:
 			Vector3(0.0, DOOR_H + (h - DOOR_H) * 0.5, fz), wall)
 	# Lantai dan plafon interior (visual), serta atap.
 	Geo.box(self, Vector3(w - 2.0 * t, 0.01, d - 2.0 * t), Vector3(0.0, 0.01, 0.0),
-			Geo.mat(Color(0.78, 0.78, 0.8), 0.55), false)
+			Geo.mat(Color(0.62, 0.6, 0.58), 0.9), false)
 	Geo.box(self, Vector3(w - 2.0 * t, 0.3, d - 2.0 * t), Vector3(0.0, CEIL_H - 0.15, 0.0),
 			Geo.mat(Color(0.92, 0.92, 0.94), 0.9), false)
 	# Lampu interior.
 	var light := OmniLight3D.new()
 	light.position = Vector3(0.0, CEIL_H - 0.7, 0.0)
 	light.omni_range = maxf(w, d) * 0.8
-	light.light_energy = 1.4
+	light.light_energy = 1.0
 	light.shadow_enabled = false
 	add_child(light)
 	# Pintu.
