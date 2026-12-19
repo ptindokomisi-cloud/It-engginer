@@ -1,14 +1,22 @@
 extends Node
+## Alat dev: ambil tangkapan layar dari beberapa sudut (butuh tampilan; pakai xvfb-run).
+## xvfb-run -a godot --path . --rendering-method gl_compatibility --resolution 1280x720 res://tests/shot.tscn
 
 func _ready() -> void:
 	_run.call_deferred()
 
-func _shot(name: String) -> void:
-	await get_tree().process_frame
-	await get_tree().process_frame
+func _shot(shot_name: String) -> void:
+	for i in 3:
+		await get_tree().process_frame
 	var img := get_viewport().get_texture().get_image()
-	img.save_png("/tmp/%s.png" % name)
-	print("saved ", name, " ", img.get_size())
+	img.save_png("/tmp/%s.png" % shot_name)
+	print("saved ", shot_name)
+
+func _at(player: Player, pos: Vector3, yaw: float, pitch: float) -> void:
+	player.teleport(pos, yaw)
+	player._pitch = pitch
+	player._head.rotation.x = pitch
+	await get_tree().create_timer(0.5).timeout
 
 func _run() -> void:
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
@@ -16,40 +24,26 @@ func _run() -> void:
 	await get_tree().create_timer(0.5).timeout
 	var world: CityWorld = main.world
 	var player: Player = main.player
-	var st := world.computer_station
-	var base := st.global_position
-	# Pandangan interior apartemen dari dekat pintu
-	var b: Vector3 = world.locations["Apartemen"]
+	main.hud.root.visible = false
 	main.day_night.hour = 11.0
 	main.day_night.skip_hours(0.0)
-	player.teleport(Vector3(b.x, 0.1, b.z + 8.0), 0.0)
-	player.apply_look(Vector2(0.0, 0.1))
-	await get_tree().create_timer(0.4).timeout
-	await _shot("interior")
-	# Kota dari luar
-	player.teleport(world.spawn_position, 0.0)
-	player.apply_look(Vector2(0.0, -0.1))
-	await get_tree().create_timer(0.4).timeout
-	await _shot("kota")
-	# Desktop
-	main.desktop.boot_speed = 50.0
-	player.teleport(Vector3(base.x, 0.1, base.z + 2.2), 0.0)
-	main._enter_desk(st)
-	await get_tree().create_timer(4.0).timeout
-	var d: Desktop = main.desktop
-	d.open_app("terminal")
-	d.open_app("sysmon")
-	d.open_app("files")
-	await get_tree().create_timer(3.0).timeout
-	var term: OSApp = d.get_app("terminal")
-	for c in ["neofetch", "ls", "ps"]:
-		term._submit(c)
-	await get_tree().create_timer(0.6).timeout
-	await _shot("desktop")
-	d.close_all_windows()
-	d.open_app("browser")
-	d.open_app("taskman")
-	d.open_app("hwmon")
-	await get_tree().create_timer(3.0).timeout
-	await _shot("desktop2")
+	var o: Vector3 = world.locations["Gedung Perkantoran"]
+	var dc: Vector3 = world.locations["Data Center"]
+	var ap: Vector3 = world.locations["Apartemen"]
+	await _at(player, Vector3(-52.0, 0.1, 40.0), 0.0, 0.05)
+	await _shot("kota1")
+	await _at(player, Vector3(o.x, 0.1, o.z + 20.0), 0.0, 0.3)
+	await _shot("kantor")
+	await _at(player, Vector3(dc.x + 6.0, 0.1, dc.z + 22.0), 0.2, 0.12)
+	await _shot("datacenter")
+	await _at(player, Vector3(ap.x, 0.1, ap.z + 5.0), 0.0, -0.05)
+	await _shot("interior1")
+	await _at(player, Vector3(ap.x + 2.0, 0.1, ap.z), PI * 0.5, -0.05)
+	await _shot("interior2")
+	await _at(player, Vector3(ap.x - 1.0, 0.1, ap.z), -PI * 0.5, -0.05)
+	await _shot("interior3")
+	main.day_night.hour = 21.0
+	main.day_night.skip_hours(0.0)
+	await _at(player, Vector3(-52.0, 0.1, 40.0), 0.0, 0.05)
+	await _shot("malam")
 	get_tree().quit()

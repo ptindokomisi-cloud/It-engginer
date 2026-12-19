@@ -65,6 +65,22 @@ static func box(parent: Node, size: Vector3, pos: Vector3, material: Material,
 	return mi
 
 
+## Tabrakan kotak saja (tanpa visual); dipakai bersama MeshBatch.
+static func collider(parent: Node, size: Vector3, pos: Vector3, layer := 1, yaw := 0.0) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.position = pos
+	body.rotation.y = yaw
+	body.collision_layer = layer
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	cs.shape = shape
+	body.add_child(cs)
+	parent.add_child(body)
+	return body
+
+
 ## Kotak tak terlihat yang hanya punya tabrakan (pagar batas dunia).
 static func invisible_wall(parent: Node, size: Vector3, pos: Vector3) -> void:
 	var body := StaticBody3D.new()

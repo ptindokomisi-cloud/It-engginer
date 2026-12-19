@@ -3,8 +3,25 @@
 Game simulasi IT 3D open-world untuk iPhone, dibuat dengan **Godot 4.4 + GDScript**.
 Pemain menjadi IT engineer: dari rakit PC di apartemen sampai membangun data center.
 
-**Status: Tahap 2 selesai** (apartemen berperabot, meja komputer interaktif, desktop OS simulasi dengan 7 aplikasi). Tahap 1: dunia, pemain, kontrol sentuh, siang-malam, simpan/muat, pipeline IPA.
+**Status: Tahap 2 selesai + polesan visual (2.5)** (apartemen berperabot, meja komputer interaktif, desktop OS simulasi dengan 7 aplikasi). Tahap 1: dunia, pemain, kontrol sentuh, siang-malam, simpan/muat, pipeline IPA.
 Lihat [docs/ROADMAP.md](docs/ROADMAP.md) untuk tahap berikutnya.
+
+## Polesan visual (Tahap 2.5)
+
+- Tekstur PBR (albedo + normal map) dibuat prosedural oleh `tools/gen_textures.py`:
+  beton, aspal retak, paving, bata, plester, ubin, kayu, logam, rumput, kain, kerikil, daun, kulit kayu, awan, poster.
+  Dipasang triplanar sehingga skala benar di semua permukaan.
+- Gedung bergaya per tipe (apartemen, toko, gudang, kantor, ISP, data center, industri, ...):
+  jendela berbingkai dan ambang, balkon, markis, pintu dok, louver, genset, cerobong, antena, tangki air,
+  unit AC dan atap berparapet. Semua digabung per gedung (MeshBatch) agar draw call rendah.
+- Apartemen punya jendela asli yang menampakkan kota, tirai, perabot detail (kasur, sofa, dapur, TV, rak buku, dsb).
+- Kota: medan berbukit, jalan dengan zebra cross dan marka, trotoar berbordes, pohon, lampu jalan dan lampu lalu lintas,
+  mobil parkir, taman dengan air mancur, siluet gedung pencakar langit, langit berawan.
+- Cahaya: tone mapping ACES, glow, cahaya bulan malam hari, genangan cahaya lampu jalan.
+- Model 3D asli bisa dipasang sendiri: lihat `assets/models/README.md` (car, tree, bench, streetlamp).
+
+Batasan jujur: ini gaya "realistis sederhana", belum setara game AAA. Level AAA butuh model dan tekstur
+buatan seniman (atau aset CC0 yang kamu unduh) plus tim dan waktu produksi. Pipeline-nya sudah siap menerima aset itu.
 
 ## Isi Tahap 2
 
@@ -63,6 +80,9 @@ scripts/interaction/      Door, InteractProxy, ComputerStation
 scripts/ui/               TouchControls, Hud, PauseMenu
 scripts/os/               Desktop, OSWindow, PCState, VirtualFS
 scripts/os/apps/          Terminal, Berkas, Editor, Browser, Monitor Sistem, Task Manager, Perangkat Keras
+tools/gen_textures.py     generator tekstur PBR
+assets/textures/          tekstur hasil generator
+assets/models/            tempat model .glb opsional
 tests/                    smoke test headless (92 pemeriksaan); shot.tscn = tangkapan layar via Xvfb
 .github/workflows/        pipeline iOS
 ```

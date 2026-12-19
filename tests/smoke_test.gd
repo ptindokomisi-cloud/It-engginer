@@ -82,7 +82,7 @@ func _run() -> void:
 	_check(dn.sun.visible and dn.sun.light_energy > 0.8, "siang: matahari terang")
 	dn.hour = 0.0
 	dn.skip_hours(0.0)
-	_check(not dn.sun.visible, "malam: matahari mati")
+	_check(dn.sun.light_energy < 0.4 and dn.sun.light_color.b > dn.sun.light_color.r, "malam: cahaya bulan redup kebiruan")
 	_check(Geo.lamp_material().emission_energy_multiplier > 2.0, "malam: lampu jalan menyala")
 	var h0 := dn.hour
 	await _wait(0.5)

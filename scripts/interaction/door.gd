@@ -28,6 +28,11 @@ func build(width: float, height: float, thickness := 0.12) -> void:
 	mi.material_override = Geo.mat(Color(0.22, 0.25, 0.3), 0.4, 0.3)
 	body.add_child(mi)
 	add_child(body)
+	# Jendela kaca kecil, pelat bawah, dan gagang.
+	Geo.box(body, Vector3(width * 0.5, height * 0.34, thickness + 0.02), Vector3(0.0, height * 0.18, 0.0),
+			Mats.glass(Color(0.12, 0.2, 0.28)), false)
+	Geo.box(body, Vector3(width * 0.9, 0.3, thickness + 0.02), Vector3(0.0, -height * 0.5 + 0.2, 0.0),
+			Geo.mat(Color(0.5, 0.52, 0.56), 0.35, 0.8), false)
 	# Gagang pintu menembus kedua sisi.
 	Geo.box(body, Vector3(0.05, 0.05, thickness + 0.22),
 			Vector3(width * 0.5 - 0.18, 0.0, 0.0),
