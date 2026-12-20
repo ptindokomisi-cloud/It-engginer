@@ -10,10 +10,10 @@ const CONFIG_PATH := "user://settings.cfg"
 
 ## Skala render 3D, MSAA, bayangan, ukuran atlas bayangan per level.
 const QUALITY_PRESETS: Array[Dictionary] = [
-	{"scale": 0.55, "msaa": Viewport.MSAA_DISABLED, "shadows": false, "atlas": 1024},
-	{"scale": 0.70, "msaa": Viewport.MSAA_DISABLED, "shadows": true, "atlas": 2048},
-	{"scale": 0.85, "msaa": Viewport.MSAA_2X, "shadows": true, "atlas": 2048},
-	{"scale": 1.00, "msaa": Viewport.MSAA_4X, "shadows": true, "atlas": 4096},
+	{"scale": 0.60, "msaa": Viewport.MSAA_DISABLED, "fxaa": true, "shadows": false, "atlas": 1024},
+	{"scale": 0.75, "msaa": Viewport.MSAA_DISABLED, "fxaa": true, "shadows": true, "atlas": 2048},
+	{"scale": 0.90, "msaa": Viewport.MSAA_2X, "fxaa": true, "shadows": true, "atlas": 2048},
+	{"scale": 1.00, "msaa": Viewport.MSAA_4X, "fxaa": true, "shadows": true, "atlas": 4096},
 ]
 
 var quality: int = Quality.MEDIUM
@@ -35,6 +35,7 @@ func apply_quality(level: int, persist := true) -> void:
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = float(preset["scale"])
 	vp.msaa_3d = int(preset["msaa"]) as Viewport.MSAA
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if preset["fxaa"] else Viewport.SCREEN_SPACE_AA_DISABLED
 	shadows_enabled = bool(preset["shadows"])
 	RenderingServer.directional_shadow_atlas_set_size(int(preset["atlas"]), true)
 	if persist:

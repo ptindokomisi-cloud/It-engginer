@@ -32,12 +32,21 @@ window/ios/hide_status_bar=true
 3d_physics/layer_2="interaksi"
 3d_physics/layer_3="pemain"
 
+[importer_defaults]
+
+texture={
+"compress/mode": 0,
+"mipmaps/generate": true
+}
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
 
 [rendering]
 
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
 textures/vram_compression/import_etc2_astc=true
+textures/default_filters/anisotropic_filtering_level=2

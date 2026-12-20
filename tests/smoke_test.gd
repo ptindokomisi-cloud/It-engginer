@@ -90,7 +90,7 @@ func _run() -> void:
 
 	print("== Grafis")
 	Settings.apply_quality(0)
-	_check(absf(get_tree().root.scaling_3d_scale - 0.55) < 0.01 and not dn.sun.shadow_enabled, "Low: skala 0.55, tanpa bayangan")
+	_check(absf(get_tree().root.scaling_3d_scale - 0.6) < 0.01 and not dn.sun.shadow_enabled, "Low: skala 0.6, tanpa bayangan")
 	Settings.apply_quality(3)
 	_check(absf(get_tree().root.scaling_3d_scale - 1.0) < 0.01 and dn.sun.shadow_enabled, "Ultra: skala 1.0, bayangan aktif")
 	Settings.apply_quality(1)

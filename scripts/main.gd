@@ -72,6 +72,9 @@ func _build_environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 90.0
+	sun.shadow_bias = 0.08
+	sun.shadow_normal_bias = 3.0
+	sun.directional_shadow_blend_splits = true
 	add_child(sun)
 
 	day_night = DayNightCycle.new()

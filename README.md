@@ -3,7 +3,7 @@
 Game simulasi IT 3D open-world untuk iPhone, dibuat dengan **Godot 4.4 + GDScript**.
 Pemain menjadi IT engineer: dari rakit PC di apartemen sampai membangun data center.
 
-**Status: Tahap 2 selesai + polesan visual (2.5)** (apartemen berperabot, meja komputer interaktif, desktop OS simulasi dengan 7 aplikasi). Tahap 1: dunia, pemain, kontrol sentuh, siang-malam, simpan/muat, pipeline IPA.
+**Status: Tahap 2 selesai + polesan visual (2.5). Berikutnya Tahap 3 (rakit PC); Tahap 8 (fisika) dan 9 (UI) sudah direncanakan** (apartemen berperabot, meja komputer interaktif, desktop OS simulasi dengan 7 aplikasi). Tahap 1: dunia, pemain, kontrol sentuh, siang-malam, simpan/muat, pipeline IPA.
 Lihat [docs/ROADMAP.md](docs/ROADMAP.md) untuk tahap berikutnya.
 
 ## Polesan visual (Tahap 2.5)
@@ -81,6 +81,7 @@ scripts/ui/               TouchControls, Hud, PauseMenu
 scripts/os/               Desktop, OSWindow, PCState, VirtualFS
 scripts/os/apps/          Terminal, Berkas, Editor, Browser, Monitor Sistem, Task Manager, Perangkat Keras
 tools/gen_textures.py     generator tekstur PBR
+tools/gen_motherboard.py  generator tekstur motherboard server (contoh untuk Tahap 3)
 assets/textures/          tekstur hasil generator
 assets/models/            tempat model .glb opsional
 tests/                    smoke test headless (92 pemeriksaan); shot.tscn = tangkapan layar via Xvfb

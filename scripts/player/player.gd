@@ -198,6 +198,7 @@ func teleport(pos: Vector3, yaw := 0.0) -> void:
 	velocity = Vector3.ZERO
 	_yaw = yaw
 	rotation.y = yaw
+	reset_physics_interpolation()
 
 
 func get_state() -> Dictionary:

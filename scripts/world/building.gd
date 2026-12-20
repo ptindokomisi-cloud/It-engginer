@@ -54,7 +54,7 @@ func build(spec: Dictionary) -> void:
 	_sign()
 	_vis.instance(self)
 	_glass.instance(self, false)
-	_inner.instance(self)
+	_inner.instance(self, false)
 
 
 func _setup_materials() -> void:
@@ -270,7 +270,8 @@ func _plinth() -> void:
 
 ## Cincin tipis yang hanya mengelilingi dinding luar (agar interior tetap berongga).
 func _ring(height: float, y: float, mat: Material) -> void:
-	var t := WALL + 0.06
+	# Ujung dalam cincin berhenti di tengah dinding agar tidak sebidang (z-fighting) dengan permukaan dalam.
+	var t := WALL * 0.5 + 0.06
 	var w := size.x + 0.12
 	var d := size.z + 0.12
 	_vis.box(Vector3(w, height, t), Vector3(0.0, y, d * 0.5 - t * 0.5), mat)

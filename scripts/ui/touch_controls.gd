@@ -41,8 +41,8 @@ func _layout() -> void:
 	var right := safe.end.x
 	var bottom := safe.end.y
 	_buttons = {
-		"interact": {"center": Vector2(right - 130.0, bottom - 140.0), "radius": 62.0, "label": "AKSI"},
-		"view": {"center": Vector2(right - 270.0, bottom - 90.0), "radius": 42.0, "label": "KAMERA"},
+		"interact": {"center": Vector2(right - 150.0, bottom - 150.0), "radius": 70.0, "label": "AKSI"},
+		"view": {"center": Vector2(right - 150.0, bottom - 310.0), "radius": 46.0, "label": "KAMERA"},
 		"menu": {"center": Vector2(right - 56.0, safe.position.y + 56.0), "radius": 32.0, "label": "MENU"},
 	}
 	_joy_hint = Vector2(safe.position.x + 170.0, bottom - 170.0)
